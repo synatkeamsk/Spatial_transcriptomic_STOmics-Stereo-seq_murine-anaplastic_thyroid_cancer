@@ -1,0 +1,53 @@
+# STOmics / Stereo-seq & Spatial Data
+*.gef
+*.gem
+*.gem.gz
+*.ipr
+*.tar.gz
+*.h5ad
+*.h5
+*.loom
+*.zarr/
+*.mtx
+*.mtx.gz
+
+# High-resolution staining & histology images
+*.tif
+*.tiff
+*.svs
+*.ndpi
+*.czi
+*.qptiff
+
+# Ignore contents of data, results, and figures (keep .gitkeep)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+results/*
+!results/.gitkeep
+figures/*
+!figures/.gitkeep
+
+# Patient / Clinical Privacy Guardrails
+*clinical*
+*patient*
+*PHI*
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.conda/
+.ipynb_checkpoints/
+
+# OS, IDE & HPC Logs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+*.out
+*.err
+slurm-*.out
