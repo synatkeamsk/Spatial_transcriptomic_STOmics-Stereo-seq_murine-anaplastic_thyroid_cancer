@@ -366,12 +366,12 @@ for clust in cluster_scores_z.index:
 
 #' Annotation dictionary
 annotation_dict = {
-    '1': 'SPP1-high tumor-associated',
+    '1': 'SPP1-high mixed tumor/myeloid-associated domain',
     '2': 'Tumor/immune-infiltrated',
     '3': 'Thyroid/tumor-enriched',
     '4': 'Fibroblast/stroma-enriched',
-    '5': 'SPP1+ Fibroblast/immune-enriched',
-    '6': 'Immune/myeloid-enriched domain',
+    '5': 'Fibroblast/immune-enriched',
+    '6': 'Immune/myeloid-enriched',
     '7': 'Mixed immune/stromal',
     '8': 'Low-expression/unresolved'
 }
@@ -416,7 +416,7 @@ ms_data.plt.cluster_scatter(
     out_path='Result/Spatial_annotated_domains.png'
 )
 
-#' Save your annotated object
+#' Save  annotated object
 st.io.write_h5ms(
     ms_data,
     output='Result/ms_data_bin50_annotated.h5ms'
