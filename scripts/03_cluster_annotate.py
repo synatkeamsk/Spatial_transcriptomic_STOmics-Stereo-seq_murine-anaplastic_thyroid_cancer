@@ -1,8 +1,22 @@
-##=================================================================================
-                      # Annotation in general 
-## ================================================================================
+# Activate Conda environment 
+conda activate stereopy_py38
+ipython
 
-#' Feature plot 
+#' load python packages
+import os
+import stereo as st
+from stereo.core.ms_data import MSData
+from stereo.core.ms_pipeline import slice_generator
+import matplotlib
+matplotlib.use('Agg')  # 1. Set the non-interactive backend
+import matplotlib.pyplot as plt
+import decoupler as dc
+import pandas as pd
+import numpy as np
+
+#' load saved obj
+cd '/rsrch5/home/immunology/skeam/Single_cell_omic/Stomic_stereoseq/Stereoseq-thyroid/MM_NA_IMG_HD_Y01679G5/outs/feature_expression'
+ms_data = st.io.read_h5ms('Result/ms_data_bin50_processed.h5ms')
 
 #' Fibroblast 
 ms_data.plt.umap(
@@ -258,27 +272,19 @@ for clust in cluster_scores_z.index:
     print(f"Cluster {clust}")
     print(ranking.head(4))
 
-
-    #' Feature expression 
-ms_data.plt.umap(
-    gene_names=['Col1a1', "Spp1", "Ptprc"], 
-    res_key='umap_integrated', 
-    mode='integrate', 
-    out_path='Result/firo_tumoSpp1_cd45.png'
-)
-
-#' Annotation 
+#' Annotation dictionary
 annotation_dict = {
-    '1': 'Tumor',
-    '3': 'Tumor',
-    '2': 'Macrophage/Stromal niche',
-    '4': 'Fibroblast',
-    '5': 'SPP1+ Mac',
-    '8': 'SPP1+ Mac',
-    '6': 'Myeloid enriched',
-    '7': 'Myeloid enriched',
+    '1': 'SPP1-high thyroid/tumor-associated',
+    '2': 'Tumor/immune-infiltrated',
+    '3': 'Thyroid/tumor-enriched',
+    '4': 'Fibroblast/stroma-enriched',
+    '5': 'SPP1+ Fibroblast/immune-enriched',
+    '6': 'Immune-enriched',
+    '7': 'Mixed immune/stromal',
+    '8': 'Low-expression/unresolved'
 }
 
+# Apply annotation
 ms_data.tl.annotation(
     annotation_information=annotation_dict,
     cluster_res_key='leiden',
@@ -286,3 +292,55 @@ ms_data.tl.annotation(
     scope=slice_generator[:],
     mode='integrate'
 )
+
+#' Verify annotation 
+obs = ms_data.merged_data.cells._obs
+
+print(
+    pd.crosstab(
+        obs['leiden'],
+        obs['anno_leiden']
+    )
+)
+
+#' Save annotated UMAP
+ms_data.plt.umap(
+    cluster_key='anno_leiden',
+    res_key='umap_integrated',
+    mode='integrate',
+    out_path='Result/UMAP_annotated_domains.png'
+)
+
+#' Save annotated spatial map
+ms_data.plt.cluster_scatter(
+    scope=slice_generator[:],
+    mode='integrate',
+    res_key='anno_leiden',
+    plotting_scale_width=5,
+    reorganize_coordinate=4,
+    horizontal_offset_additional=5,
+    vertical_offset_additional=5,
+    dot_size=15,
+    out_path='Result/Spatial_annotated_domains.png'
+)
+
+#' Save your annotated object
+st.io.write_h5ms(
+    ms_data,
+    output='Result/ms_data_bin50_annotated.h5ms'
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
