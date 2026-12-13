@@ -2,6 +2,92 @@
                       # Annotation in general 
 ## ================================================================================
 
+#' Feature plot 
+
+#' Fibroblast 
+ms_data.plt.umap(
+    gene_names=['Col1a1', 'Col1a2', 'Col3a1'], 
+    res_key='umap_integrated', 
+    mode='integrate', 
+    out_path='Result/feature_fibroblast.png'
+)
+
+#' White blood cell 
+ms_data.plt.umap(
+    gene_names=['Ptprc'], 
+    res_key='umap_integrated', 
+    mode='integrate', 
+    out_path='Result/white_blood_cell.png'
+)
+
+# T cell 
+ms_data.plt.umap(
+    gene_names=['Cd3e', 'Cd3d',      # Pan-T Cells
+        'Cd4', 'Cd8a',               # T Cell Subsets (Helper vs Cytotoxic)
+    ], 
+    res_key='umap_integrated', 
+    mode='integrate', 
+    out_path='Result/feature_T_cells.png'
+)
+
+#' B cell
+ms_data.plt.umap(
+    gene_names=['Cd19', 'Cd79a', 'Cd79b',   
+    ], 
+    res_key='umap_integrated', 
+    mode='integrate', 
+    out_path='Result/feature_B_cells.png'
+)
+
+#' Broad myeloid 
+ms_data.plt.umap(
+    gene_names=[
+        'Lyz2',     # Broad myeloid
+        'Tyrobp',   # Myeloid-associated
+        'Adgre1',   # Macrophage
+        'C1qa',     # Macrophage
+        'Spp1',     # Remodeling-associated
+        'Trem2'     # Macrophage state-associated
+    ],
+    res_key='umap_integrated',
+    mode='integrate',
+    out_path='Result/feature_myeloid_SPP1.png'
+)
+
+# SPP1+ macrophage-associated markers
+ms_data.plt.umap(
+    gene_names=[
+        'Spp1',
+        'Trem2',
+        'Apoe',
+        'Cd9',
+        'Lgals3',
+        'Fabp5',
+        'Gpnmb',
+        'Ctsb'
+    ],
+    res_key='umap_integrated',
+    mode='integrate',
+    out_path='Result/feature_SPP1_macrophage.png'
+)
+
+# Validate SPP1+ macrophage-associated regions
+ms_data.plt.umap(
+    gene_names=[
+        'Spp1',
+        'Trem2',
+        'Lyz2',
+        'Tyrobp',
+        'Adgre1',
+        'C1qa',
+        'Csf1r',
+        'Cd68'
+    ],
+    res_key='umap_integrated',
+    mode='integrate',
+    out_path='Result/feature_SPP1_macrophage_validation.png'
+)
+
 # Define domain signatures
 signatures = {
 
