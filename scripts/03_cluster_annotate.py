@@ -102,7 +102,99 @@ ms_data.plt.umap(
     out_path='Result/feature_SPP1_macrophage_validation.png'
 )
 
-# Define domain signatures
+
+#'  Thyroid markers
+ms_data.plt.umap(
+    gene_names=[
+        'Tg', 'Tpo', 'Pax8',
+        'Epcam', 'Krt19'
+    ],
+    res_key='umap_integrated',
+    mode='integrate',
+    out_path='Result/feature_thyroid_validation.png'
+)
+
+
+#' Broad-based thyroid markers 
+ms_data.plt.umap(
+    gene_names=[
+        'Lyz2', 'Tyrobp',
+        'Aif1', 'Csf1r'
+    ],
+    res_key='umap_integrated',
+    mode='integrate',
+    out_path='Result/feature_myeloid_validation.png'
+)
+
+#' Macrophage markers 
+ms_data.plt.umap(
+    gene_names=[
+        'Adgre1', 'C1qa',
+        'C1qb', 'Mertk'
+    ],
+    res_key='umap_integrated',
+    mode='integrate',
+    out_path='Result/feature_macrophage_validation.png'
+)
+
+
+#' Cluster 1 vs. 6 validation 
+import numpy as np
+import pandas as pd
+
+merged = ms_data.merged_data
+obs = merged.cells._obs
+expr = merged.exp_matrix
+
+genes = list(merged.gene_names)
+gene_to_idx = {g: i for i, g in enumerate(genes)}
+
+markers = [
+    'Spp1',
+    'Tg', 'Tpo', 'Pax8', 'Epcam', 'Krt19',
+    'Ptprc', 'Lyz2', 'Tyrobp', 'Aif1',
+    'Csf1r', 'Adgre1', 'C1qa', 'Mertk'
+]
+
+results = []
+
+for cluster in ['1', '6']:
+
+    mask = (
+        obs['leiden'].astype(str).to_numpy()
+        == cluster
+    )
+
+    for gene in markers:
+
+        if gene not in gene_to_idx:
+            continue
+
+        idx = gene_to_idx[gene]
+
+        values = np.asarray(
+            expr[mask, idx].toarray()
+            if hasattr(expr[mask, idx], 'toarray')
+            else expr[mask, idx]
+        ).ravel()
+
+        results.append({
+            'cluster': cluster,
+            'gene': gene,
+            'mean_expression': values.mean(),
+            'pct_expressing': (values > 0).mean() * 100
+        })
+
+comparison = pd.DataFrame(results)
+
+print(comparison)
+
+comparison.to_csv(
+    'Result/cluster1_vs_cluster6_marker_validation.csv',
+    index=False
+)
+
+#' Define domain signatures
 signatures = {
 
     "Thyroid": [
@@ -274,12 +366,12 @@ for clust in cluster_scores_z.index:
 
 #' Annotation dictionary
 annotation_dict = {
-    '1': 'SPP1-high thyroid/tumor-associated',
+    '1': 'SPP1-high tumor-associated',
     '2': 'Tumor/immune-infiltrated',
     '3': 'Thyroid/tumor-enriched',
     '4': 'Fibroblast/stroma-enriched',
     '5': 'SPP1+ Fibroblast/immune-enriched',
-    '6': 'Immune-enriched',
+    '6': 'Immune/myeloid-enriched domain',
     '7': 'Mixed immune/stromal',
     '8': 'Low-expression/unresolved'
 }
