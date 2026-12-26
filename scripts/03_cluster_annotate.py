@@ -366,13 +366,13 @@ for clust in cluster_scores_z.index:
 
 #' Annotation dictionary
 annotation_dict = {
-    '1': 'SPP1-high mixed tumor/myeloid-associated domain',
-    '2': 'Tumor/immune-infiltrated',
-    '3': 'Thyroid/tumor-enriched',
-    '4': 'Fibroblast/stroma-enriched',
-    '5': 'Fibroblast/immune-enriched',
-    '6': 'Immune/myeloid-enriched',
-    '7': 'Mixed immune/stromal',
+    '1': 'SPP1-high mixed tumor & myeloid immune',
+    '2': 'Myeloid immune enriched',
+    '3': 'Thyroid tumor',
+    '4': 'Fibroblast enriched',
+    '5': 'Mixed myeloid immune & Fibroblast',
+    '6': 'Myeloid immune enriched',
+    '7': 'Mixed myeloid immune & Fibroblast',
     '8': 'Low-expression/unresolved'
 }
 
