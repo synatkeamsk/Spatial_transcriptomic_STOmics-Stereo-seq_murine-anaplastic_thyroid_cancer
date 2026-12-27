@@ -1,5 +1,5 @@
 # =============================================================================
-# 13. Whole-Core Pseudobulk Count Matrix Generation
+# Whole-Core Pseudobulk Count Matrix Generation
 # =============================================================================
 #
 # Description:
