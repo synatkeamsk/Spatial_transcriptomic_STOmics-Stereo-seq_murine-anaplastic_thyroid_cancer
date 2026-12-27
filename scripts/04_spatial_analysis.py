@@ -40,7 +40,10 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 plt.ioff()
-
+# Reload annotated Stereo-seq MSData object
+ms_data = st.io.read_h5ms(
+    'Result/ms_data_bin50_annotated.h5ms'
+)
 obs = ms_data.merged_data.cells._obs.copy()
 
 group_order = [
@@ -131,7 +134,8 @@ priority_domains = [
     'Fibroblast enriched',
     'Mixed myeloid immune & Fibroblast',
     'SPP1-high mixed tumor & myeloid immune',
-    'Myeloid immune enriched'
+    'Myeloid immune enriched',
+    'Fibroblast enriched'
 ]
 
 for domain in priority_domains:
