@@ -26,8 +26,6 @@ data/processed/*
 !data/processed/.gitkeep
 results/*
 !results/.gitkeep
-figures/*
-!figures/.gitkeep
 
 # Patient / Clinical Privacy Guardrails
 *clinical*
