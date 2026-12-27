@@ -605,3 +605,192 @@ print(
         ["library_size", "detected_genes"]
     ].agg(["mean", "std", "min", "max"])
 )
+
+
+# =============================================================================
+#  Temporal Differential Gene Expression Analysis
+# =============================================================================
+#
+# Description:
+# Whole-core pseudobulk differential expression analysis is performed using
+# PyDESeq2 to identify transcriptional changes between D6 and D15 in female
+# and male thyroid tumor samples.
+#
+# Raw gene counts are aggregated per tissue core, followed by normalization
+# and negative binomial differential expression testing.
+#
+# This analysis identifies global transcriptional changes associated with
+# tumor progression, inflammation, and stromal remodeling.
+#
+# Comparisons:
+#   - Female_D15 vs Female_D6
+#   - Male_D15 vs Male_D6
+#
+# =============================================================================
+
+# Set up PyDESeq2
+module load miniforge3 
+eval "$(/risapps/rhel8/miniforge3/24.5.0-0/bin/conda shell.bash hook)"
+conda create -n stereoseq_deg python=3.11 -y
+conda activate stereoseq_deg
+
+pip install pydeseq2 pandas numpy scipy matplotlib seaborn gseapy
+
+
+# Load pseudobulk data
+import os
+import numpy as np
+import pandas as pd
+ 
+from pydeseq2.dds import DeseqDataSet
+from pydeseq2.ds import DeseqStats
+ 
+output_dir = "Result/DEG"
+ 
+counts = pd.read_csv(
+    f"{output_dir}/whole_core_pseudobulk_counts.csv",
+    index_col=0
+)
+ 
+metadata = pd.read_csv(
+    f"{output_dir}/whole_core_sample_metadata.csv",
+    index_col=0
+)
+ 
+counts.index = counts.index.astype(str)
+metadata.index = metadata.index.astype(str)
+ 
+metadata = metadata.loc[counts.index]
+
+# Check sample quality
+qc_summary = metadata.copy()
+
+qc_summary["library_size"] = counts.sum(axis=1)
+qc_summary["detected_genes"] = (counts > 0).sum(axis=1)
+
+print(
+    qc_summary[
+        ["core", "group", "library_size", "detected_genes"]
+    ].sort_values("library_size")
+)
+
+qc_summary.to_csv(
+    f"{output_dir}/pseudobulk_sample_QC.csv"
+)
+
+# Run differential expression using PyDESeq2
+def run_deg(counts, metadata, sex, output_dir):
+
+    print(f"\nRunning {sex}: D15 vs D6")
+
+    # Select samples
+    meta_sub = metadata[
+        metadata["sex"] == sex
+    ].copy()
+
+    counts_sub = counts.loc[meta_sub.index].copy()
+
+    # Filter low-expression genes
+    gene_filter = (
+        (counts_sub >= 10).sum(axis=0) >= 3
+    )
+
+    counts_sub = counts_sub.loc[:, gene_filter]
+
+    print("Samples:", counts_sub.shape[0])
+    print("Genes retained:", counts_sub.shape[1])
+
+    # Set D6 as reference
+    meta_sub["day"] = pd.Categorical(
+        meta_sub["day"],
+        categories=["D6", "D15"]
+    )
+
+    # Create DESeq2 dataset
+    dds = DeseqDataSet(
+        counts=counts_sub,
+        metadata=meta_sub,
+        design="~day"
+    )
+
+    dds.deseq2()
+
+    # D15 versus D6
+    stat_res = DeseqStats(
+        dds,
+        contrast=["day", "D15", "D6"]
+    )
+
+    stat_res.summary()
+
+    results = stat_res.results_df.copy()
+
+    results.index.name = "gene"
+
+    results = results.sort_values(
+        "padj",
+        na_position="last"
+    )
+
+    # Save all genes
+    results.to_csv(
+        f"{output_dir}/{sex}_D15_vs_D6_all_genes.csv"
+    )
+
+    # Significant DEGs
+    significant = results[
+        (results["padj"] < 0.05) &
+        (results["log2FoldChange"].abs() > 1)
+    ].copy()
+
+    significant.to_csv(
+        f"{output_dir}/{sex}_D15_vs_D6_significant.csv"
+    )
+
+    print("Significant DEGs:", len(significant))
+
+    return results, significant
+
+# Run both comparisons
+female_results, female_sig = run_deg(
+    counts,
+    metadata,
+    "Female",
+    output_dir
+)
+
+male_results, male_sig = run_deg(
+    counts,
+    metadata,
+    "Male",
+    output_dir
+)
+
+
+# Generate DEG summary 
+deg_summary = pd.DataFrame({
+    "Comparison": [
+        "Female_D15_vs_D6",
+        "Male_D15_vs_D6"
+    ],
+    "Significant_DEGs": [
+        len(female_sig),
+        len(male_sig)
+    ],
+    "Upregulated_D15": [
+        (female_sig["log2FoldChange"] > 0).sum(),
+        (male_sig["log2FoldChange"] > 0).sum()
+    ],
+    "Downregulated_D15": [
+        (female_sig["log2FoldChange"] < 0).sum(),
+        (male_sig["log2FoldChange"] < 0).sum()
+    ]
+})
+
+print(deg_summary)
+
+deg_summary.to_csv(
+    f"{output_dir}/whole_core_DEG_summary.csv",
+    index=False
+)
+
